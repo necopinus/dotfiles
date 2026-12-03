@@ -327,7 +327,7 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
 
   # Install Mnemosyne
   #
-  "$HOME"/.local/bin/hermes plugins install mnemosyne
+  "$HOME"/.local/bin/hermes plugins install mnemosyne --yes
 
   # Install `xurl` search tool
   #
