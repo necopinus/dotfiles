@@ -144,16 +144,7 @@ writeShellApplication {
       sudo systemctl --user -M "''${USER}@" stop hermes-dashboard.service
 
       hermes update --yes
-
-      if [[ -d "$HOME/.hermes/mnemosyne-venv" ]]; then
-        rm -rf "$HOME/.hermes/mnemosyne-venv"
-      fi
-      uv venv --python 3.14 "$HOME/.hermes/mnemosyne-venv"
-      (
-        cd "$HOME/.hermes/mnemosyne-venv"
-        uv pip install --prerelease=explicit "mnemosyne-memory[embeddings]>=4.0.0b5" "mnemosyne-hermes"
-        uv run mnemosyne-hermes --hermes-home "$HOME/.hermes" install --force --mode wrapper --python "$HOME/.hermes/mnemosyne-venv/bin/python"
-      )
+      hermes plugins update
 
       curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh | bash
 
