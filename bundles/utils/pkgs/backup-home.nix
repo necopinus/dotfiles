@@ -168,6 +168,7 @@ writeShellApplication {
     mkBackupList "$HOME/exedev.crontab"
     mkBackupList "$HOME/.hermes"
     mkBackupList "$HOME/inaba"
+    mkBackupList "$HOME/.mnemosyne"
     mkBackupList "$HOME/workspace"
     mkBackupList "$HOME/.xurl"
     mkBackupList "$XDG_DATA_HOME/tirith"
