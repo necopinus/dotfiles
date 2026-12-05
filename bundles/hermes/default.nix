@@ -67,6 +67,7 @@ in {
     pandoc
     python3Packages.jsonschema
     python3Packages.weasyprint
+    sqlite # Version in Nixpkgs works better with Mnemosyne than system version
     texliveMedium
 
     #### Skills ####
