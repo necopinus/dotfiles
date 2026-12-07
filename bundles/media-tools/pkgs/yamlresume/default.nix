@@ -82,7 +82,7 @@ in
       cp ${./package-lock.json} package-lock.json
     '';
 
-    npmDepsHash = "sha256-sGAqVUF17aeaFyIuAv725wWGTDxpa17yiuTDrIGHZrw=";
+    npmDepsHash = "sha256-MoRecaBfmJbHD282TMqM2AVZvcuKEjCCBy3UK8mjl2s=";
 
     dontNpmBuild = true;
 
