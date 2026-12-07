@@ -16,7 +16,7 @@
   # the moderncv class, the jake template's latex-extra packages, ctex
   # for CJK resumes, both fontawesome versions the templates probe for,
   # and the babel packs for every non-English locale yamlresume supports
-  # (es, fr, nb, nl, de, id, pt-BR). Dependencies between TeX packages
+  # (es, fr, nb, nl, de, id, it, pt-BR). Dependencies between TeX packages
   # resolve automatically here.
   texlive = texliveSmall.withPackages (
     ps: [
@@ -33,6 +33,7 @@
       ps.babel-dutch
       ps.babel-german
       ps.babel-indonesian
+      ps.babel-italian
       ps.babel-portuges
     ]
   );
@@ -55,13 +56,13 @@
 in
   buildNpmPackage (finalAttrs: {
     pname = "yamlresume";
-    version = "0.18.0";
+    version = "0.20.0";
 
     # The npm registry tarball ships a prebuilt dist/, which avoids
     # vendoring the upstream pnpm monorepo (cli + 4 workspace deps).
     src = fetchurl {
       url = "https://registry.npmjs.org/yamlresume/-/yamlresume-${finalAttrs.version}.tgz";
-      hash = "sha256-ikgTSZFRo8Mc/Q0jMrJX1en/1asQJBQ1OsN3qivLA6o=";
+      hash = "sha256-1DBOsX4sQJvQGUC5dWcIMd7jaQJY8DAvFe2E44ieWmk=";
     };
 
     # The tarball has no lockfile, and its devDependencies reference the
@@ -82,7 +83,7 @@ in
       cp ${./package-lock.json} package-lock.json
     '';
 
-    npmDepsHash = "sha256-qV7vqtl+rkiDzhyfHwtxPjNr2kPhuKgtR65k9QK0CTE=";
+    npmDepsHash = "sha256-Hk4aNxaTOsffU4j4P+LyDRylFtyRGLcagOpraam6a+8=";
 
     dontNpmBuild = true;
 
