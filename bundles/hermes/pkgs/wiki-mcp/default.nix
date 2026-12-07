@@ -15,9 +15,11 @@ buildNpmPackage {
     hash = "sha256-Tvgo4U1GqprCOHNPfIHZUoRj6zpz46BYQomqhE8aKyw=";
   };
 
-  # Upstream ships no lockfile, and the published npm tarball omits `dist`
-  # entirely (its `files` allowlist excludes it), so both the lockfile and the
-  # build have to be fixed up locally.
+  # The published npm tarball omits `dist` entirely (its `files` allowlist
+  # excludes it), so the build has to be fixed up locally. The lockfile is
+  # vendored from the pinned revision (upstream commits one; npm confirms it
+  # satisfies the patched manifest) so npmDepsHash and the security floors
+  # below only move on a deliberate refresh.
   #
   # 1. Vendor a package-lock.json generated from the pinned commit with
   #    `npm install --package-lock-only`, so npmDepsHash stays reproducible.
@@ -70,6 +72,9 @@ buildNpmPackage {
   #                                 GHSA-3gg2-335m-rxc6, GHSA-46wx-v44x-9hh2,
   #                                 GHSA-4h7h-rv7c-7m2v)
   #   @hono/node-server >= 2.1.6   (GHSA-qv5m-9pm6-hqp3, GHSA-jpvv-r467-5p4w)
+  #   cross-spawn       >= 7.1.1   (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh,
+  #                                 GHSA-w3gc-668g-rf8f)
+  #   minimatch         >= 11.0.10 (GHSA-3924-r96c-gp9w)
   patches = [
     ./0001-security-readability-0.6.0.patch
     ./0002-security-vitest4-tsup8-esbuild-override.patch
@@ -102,7 +107,7 @@ buildNpmPackage {
     test -x $out/bin/wiki-mcp
   '';
 
-  npmDepsHash = "sha256-bf5GumWZS5K+o2EcmzdsQEFW50axyrJpbNpQ2h+b60M=";
+  npmDepsHash = "sha256-1J2hkZ6mEfLtk/97eEbSToqL778tyaDBZY6bhPDqbRw=";
 
   meta = {
     description = "MCP server for Wikipedia and Wikidata APIs";

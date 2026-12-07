@@ -15,7 +15,7 @@ Remove this patch once upstream's dependency tree resolves minimatch
 diff --git a/package.json b/package.json
 --- a/package.json
 +++ b/package.json
-@@ -73,7 +73,10 @@
+@@ -76,7 +76,10 @@
    },
    "overrides": {
 -    "esbuild": "^0.28.1"
@@ -26,3 +26,4 @@ diff --git a/package.json b/package.json
    },
    "engines": {
      "node": ">=18.0.0"
+   }

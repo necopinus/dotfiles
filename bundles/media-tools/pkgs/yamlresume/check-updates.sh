@@ -37,7 +37,7 @@ to update:
        cd "${WORK_DIR}"
        curl -fsSL -o pkg.tgz https://registry.npmjs.org/${PKG}/-/${PKG}-${latest}.tgz
        tar -xzOf pkg.tgz package/package.json > package.json
-       node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json"));delete p.devDependencies;delete p.scripts;p.overrides={...p.overrides,glob:"^14.0.2",minimatch:"^11.0.1"};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
+       node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json"));delete p.devDependencies;delete p.scripts;p.overrides={...p.overrides,glob:"^14.0.2",minimatch:"^11.0.10"};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
        npm install --package-lock-only --ignore-scripts --no-audit --no-fund
        cp package.json package-lock.json "${REPO_DIR}/bundles/media-tools/pkgs/yamlresume/"
   2. update version, src.url, and src.hash in ${DEFAULT_NIX}:
