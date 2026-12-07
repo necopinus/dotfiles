@@ -17,6 +17,7 @@ in {
       #### Misc tools ####
       msgpack-tools
       proton-pass-cli
+      sqlite # Track most recent version for some AI tooling
 
       #### Convenience wrappers (see above) ####
       localPkgs.backup-home
