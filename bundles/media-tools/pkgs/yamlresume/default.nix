@@ -9,6 +9,7 @@
   noto-fonts-cjk-sans-static,
   noto-fonts-cjk-serif-static,
   texliveSmall,
+  typst,
 }: let
   # TeX environment for PDF output. yamlresume shells out to xelatex
   # (tectonic is only probed as a fallback), and scheme-small covers the
@@ -90,12 +91,14 @@ in
     nativeBuildInputs = [makeWrapper];
 
     # Fold the runtime environment into the wrapper so the binary is
-    # self-contained: xelatex + fc-list on PATH, and a fontconfig file
-    # that makes the required fonts resolvable. HTML, Markdown, and DOCX
-    # output are pure JavaScript and need nothing extra.
+    # self-contained: xelatex + fc-list + typst on PATH, and a fontconfig
+    # file that makes the required fonts resolvable (both xelatex and typst
+    # discover fonts through fontconfig). @yamlresume/node rejects typst
+    # older than 0.13.0; the pinned nixpkgs provides 0.15.1. HTML,
+    # Markdown, and DOCX output are pure JavaScript and need nothing extra.
     postInstall = ''
       wrapProgram $out/bin/yamlresume \
-        --prefix PATH : ${lib.makeBinPath [texlive fontconfig]} \
+        --prefix PATH : ${lib.makeBinPath [texlive fontconfig typst]} \
         --set FONTCONFIG_FILE ${fontsConf}
       $out/bin/yamlresume --version | grep -qx '${finalAttrs.version}'
     '';
