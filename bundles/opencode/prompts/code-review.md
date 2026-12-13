@@ -1,7 +1,7 @@
 ---
 description: Review code for security, quality, and best practices
 mode: subagent
-model: opencode-go/glm-5.3
+model: opencode-go/kimi-k3.1-pro
 temperature: 0.2
 ---
 # Code Review
