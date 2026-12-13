@@ -12,7 +12,7 @@ source "$(dirname "$0")/../../../utils/pkgs/check-updates-lib.sh"
 REPO="Xentraxx/GooglePhotosTakeoutHelper_Neo"
 DEFAULT_NIX="$(dirname "$0")/default.nix"
 REPO_ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
-PKG_DIR="${REPO_ROOT}/bundles/media-tools/pkgs/gpth-neo"
+PKG_DIR="${REPO_ROOT}/bundles/utils/pkgs/gpth-neo"
 
 pinned=$(grep -oE 'version = "[0-9]+\.[0-9]+\.[0-9]+"' "$DEFAULT_NIX" | head -1 | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/' || update_error "unable to find the pinned version in ${DEFAULT_NIX}")
 [[ -n "$pinned" ]] || update_error "no pinned version found in ${DEFAULT_NIX}"

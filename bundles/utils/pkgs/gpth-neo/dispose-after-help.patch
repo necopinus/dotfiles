@@ -1,6 +1,6 @@
 --- a/bin/gpth.dart
 +++ b/bin/gpth.dart
-@@ -281,6 +281,9 @@
+@@ -283,6 +283,9 @@
      // Parse command line arguments
      final config = await _parseArguments(parsedArguments);
      if (config == null) {

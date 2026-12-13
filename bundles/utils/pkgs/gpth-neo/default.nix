@@ -9,13 +9,13 @@
 }:
 buildDartApplication (finalAttrs: {
   pname = "gpth-neo";
-  version = "6.4.0";
+  version = "6.4.4";
 
   src = fetchFromGitHub {
     owner = "Xentraxx";
     repo = "GooglePhotosTakeoutHelper_Neo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-UGbTO3OOf5EsrOriSYr641uvO9Q06a6bOTYQu+5Lzl4=";
+    hash = "sha256-HrMEUvDl2kogqklqfFypSv3aDBMaRbqLspitnZA7dDo=";
   };
 
   # Service initialization starts ExifTool before argument parsing. Upstream
