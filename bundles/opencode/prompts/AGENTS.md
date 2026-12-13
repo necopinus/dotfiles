@@ -46,9 +46,11 @@ When working in an existing project, conform to the programming languages, tool
 use patterns, and coding conventions already in use. The conventions in use by
 an existing project supersede the guidance of the global `AGENTS.md` file.
 
-**Load the `context-mode` skill now.** This skill (and the associated MCP
-server) will help minimize context usage and allow you to work on more complex
-tasks for longer.
+**The `context-mode` plugin is active.** It intercepts large tool outputs
+automatically and stores them in a local search index. When a result is
+truncated, it names the `ctx_search` call that retrieves the rest; use that
+instead of re-running the command. Prefer `ctx_execute` or `ctx_batch` for
+commands whose output might be large.
 
 ## Model Hierarchy & Subagent Delegation
 

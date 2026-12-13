@@ -4,6 +4,7 @@
   ...
 }: let
   localPkgs = {
+    context-mode = pkgs.callPackage ./pkgs/context-mode {};
     no-ai-slop = pkgs.callPackage ./pkgs/no-ai-slop {};
     simple-english = pkgs.callPackage ./pkgs/simple-english {};
     ephemeral-git = pkgs.callPackage ../git/pkgs/ephemeral-git.nix {};
@@ -15,6 +16,7 @@ in {
     extraPackages = with pkgs; [
       #### Helper tools ####
       localPkgs.ephemeral-git
+      localPkgs.context-mode # CLI for `context-mode doctor`; the plugin loads via cli.plugins
       nodejs
 
       #### Linters ####
@@ -48,16 +50,13 @@ in {
     skills.no-ai-slop = "${localPkgs.no-ai-slop}/share/opencode/skills/no-ai-slop";
     skills.simple-english = "${localPkgs.simple-english}/share/opencode/skills/simple-english";
 
-    # context-mode's companion skills (usage guides for its MCP tools).
+    # context-mode's companion skills. v2 ships only these three command
+    # skills; upstream ADR-0004 deleted the routing skill, and routing text
+    # now ships in the plugin's instructions and tool descriptions.
     #
-    skills.context-mode = "${pkgs.context-mode}/lib/context-mode/skills/context-mode";
-    skills.ctx-doctor = "${pkgs.context-mode}/lib/context-mode/skills/ctx-doctor";
-    #skills.ctx-index = "${pkgs.context-mode}/lib/context-mode/skills/ctx-index"; # v1.0.152+
-    skills.ctx-insight = "${pkgs.context-mode}/lib/context-mode/skills/ctx-insight";
-    skills.ctx-purge = "${pkgs.context-mode}/lib/context-mode/skills/ctx-purge";
-    #skills.ctx-search = "${pkgs.context-mode}/lib/context-mode/skills/ctx-search"; # v1.0.152+
-    skills.ctx-stats = "${pkgs.context-mode}/lib/context-mode/skills/ctx-stats";
-    skills.ctx-upgrade = "${pkgs.context-mode}/lib/context-mode/skills/ctx-upgrade";
+    skills.ctx-doctor = "${localPkgs.context-mode}/lib/context-mode/skills/ctx-doctor";
+    skills.ctx-stats = "${localPkgs.context-mode}/lib/context-mode/skills/ctx-stats";
+    skills.ctx-upgrade = "${localPkgs.context-mode}/lib/context-mode/skills/ctx-upgrade";
 
     # NOTE: We use a different model here than the main orchestrator or
     # subagent in order to get a "fresh perspective" during code review
@@ -97,11 +96,9 @@ in {
       permission = "allow";
       lsp = true;
       mcp = {
-        context-mode = {
-          type = "local";
-          command = ["${pkgs.context-mode}/bin/context-mode"];
-          enabled = true;
-        };
+        # context-mode is absent here on purpose: it runs as an in-process
+        # plugin (see cli.plugins below) that registers its ctx_* tools
+        # itself. An MCP entry would duplicate them.
         nix = {
           type = "local";
           command = ["${pkgs.mcp-nixos}/bin/mcp-nixos"];
@@ -130,7 +127,12 @@ in {
         name = "gruvbox";
         mode = "light";
       };
-      plugins = ["${config.programs.herdr.package}/share/herdr/integrations/opencode/herdr-tui-session.js"];
+      plugins = [
+        "${config.programs.herdr.package}/share/herdr/integrations/opencode/herdr-tui-session.js"
+        # context-mode v2: registers the ctx_* tools in-process and hooks
+        # tool execution to intercept large outputs automatically.
+        "${localPkgs.context-mode}/lib/context-mode/opencode/plugin.js"
+      ];
     };
   };
 
