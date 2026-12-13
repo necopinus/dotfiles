@@ -1,0 +1,2 @@
+# False positive: jq constructs a credential payload; no password is stored here.
+bundles/utils/pkgs/vault-sync.nix:generic-password:293

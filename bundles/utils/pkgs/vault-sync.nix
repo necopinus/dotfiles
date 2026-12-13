@@ -59,7 +59,6 @@ writeShellApplication {
     PRIMARY_VAULT="/Volumes/Vault"
     SECONDARY_VAULT="/Volumes/Vault 1"
     DROPBOX_DIR="$HOME/Cardboard Iguana Dropbox"
-    BEARER_FILE="$HOME/Downloads/journey.bearer"
     RCLONE_CONFIG_DIR="$XDG_CONFIG_HOME/rclone"
     RCLONE_EXCLUDE="$RCLONE_CONFIG_DIR/exclude"
     RCLONE_VAULT_SYNC_EXCLUDE="$RCLONE_CONFIG_DIR/vault-sync.exclude"
@@ -88,12 +87,6 @@ writeShellApplication {
           exit_status=1
         fi
       done
-
-      # The Chrome bearer token is sensitive and is single-use for this script.
-      if ! rm -f -- "$BEARER_FILE"; then
-        echo "Unable to remove Journey bearer token: $BEARER_FILE" >&2
-        exit_status=1
-      fi
 
       # exit, rather than return, propagates cleanup failures from an EXIT trap.
       exit "$exit_status"
@@ -247,6 +240,75 @@ writeShellApplication {
       fi
     }
 
+    # Mint a short-lived Journey session token directly from the user's
+    # credentials via Journey's Firebase authentication endpoint, instead of
+    # requiring a bearer token pre-staged on disk. The Firebase web client
+    # key is fetched at run time via journeyApiKey below. Credentials come from JOURNEY_EMAIL /
+    # JOURNEY_PASSWORD when set, or an interactive prompt otherwise; they are
+    # passed to the API via stdin so they never appear in process arguments,
+    # and no token or credential is ever written to disk.
+    # Journey's Firebase web client key is fetched at run time from
+    # journey.cloud's own public firebase init config, so the key is never
+    # recorded in this script.
+    function journeyApiKey {
+      local key
+      if ! key="$(
+        curl --silent --show-error \
+             --connect-timeout 30 --max-time 60 \
+             "https://journey.cloud/__/firebase/init.json" |
+        jq -r '.apiKey // empty'
+      )"; then
+        echo "Unable to fetch Journey's Firebase init config" >&2
+        return 1
+      fi
+      if [[ -z "$key" ]]; then
+        echo "Journey's Firebase init config has no apiKey" >&2
+        return 1
+      fi
+      printf '%s' "$key"
+    }
+
+    function journeyToken {
+
+      local api_key email password response token
+      if ! api_key="$(journeyApiKey)"; then
+        return 1
+      fi
+
+      if [[ -n "''${JOURNEY_EMAIL:-}" && -n "''${JOURNEY_PASSWORD:-}" ]]; then
+        email="$JOURNEY_EMAIL"
+        password="$JOURNEY_PASSWORD"
+      elif [[ -t 0 ]]; then
+        read -r -p "Journey email: " email
+        read -rs -p "Journey password: " password
+        echo >&2
+      else
+        echo "Journey credentials required: set JOURNEY_EMAIL/JOURNEY_PASSWORD or run interactively" >&2
+        return 1
+      fi
+
+      # jq reads email and password from stdin (one per line), so neither
+      # value is exposed in jq's or curl's process arguments.
+      response="$(printf '%s\n%s\n' "$email" "$password" |
+        jq -Rn '{email: input, password: input, returnSecureToken: true}' |
+        curl --silent --show-error \
+             --request POST \
+             --header 'Content-Type: application/json' \
+             --connect-timeout 30 --max-time 60 \
+             --data-binary @- \
+             "https://www.googleapis.com/identitytoolkit/v3/relyingparty/verifyPassword?key=$api_key")"
+      unset email password
+
+      token="$(jq -r '.idToken // empty' <<< "$response")"
+      if [[ -z "$token" ]]; then
+        echo "Journey login failed: $(jq -r '.error.message // "unknown error"' <<< "$response")" >&2
+        unset response
+        return 1
+      fi
+      unset response
+      printf '%s' "$token"
+    }
+
     # Make sure that rclone is set up
     mkdir -p "$RCLONE_CONFIG_DIR"
     if [[ ! -f "$RCLONE_EXCLUDE" ]]; then
@@ -296,16 +358,9 @@ writeShellApplication {
     if [[ -d "$PRIMARY_VAULT" ]] && [[ ! -d "$SECONDARY_VAULT" ]]; then
       # Run the Journey backup
       if [[ -d "$DROPBOX_DIR/Nathan Acks/Archives/Journey" ]]; then
-        if [[ ! -f "$BEARER_FILE" ]] || [[ -L "$BEARER_FILE" ]]; then
-          echo "Journey bearer token not found in ~/Downloads/journey.bearer!" >&2
-          exit 1
-        fi
-
-        chmod 600 "$BEARER_FILE"
-        BEARER_TOKEN="$(< "$BEARER_FILE")"
-        if [[ -z "$BEARER_TOKEN" ]] || [[ "$BEARER_TOKEN" == *$'\n'* ]] ||
-           [[ "$BEARER_TOKEN" == *$'\r'* ]]; then
-          echo "Journey bearer token must be a non-empty, single-line value" >&2
+        # Mint the session token directly (env credentials or interactive
+        # prompt); nothing sensitive is staged on disk.
+        if ! BEARER_TOKEN="$(journeyToken)"; then
           exit 1
         fi
 
@@ -402,7 +457,6 @@ writeShellApplication {
         done
 
         unset BEARER_TOKEN
-        rm -f -- "$BEARER_FILE"
       fi
 
       # Run the Yak Collective YouTube backup
