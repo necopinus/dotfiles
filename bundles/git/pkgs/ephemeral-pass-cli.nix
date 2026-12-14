@@ -119,6 +119,14 @@ writeShellApplication {
     fi
     if [[ -n "''${PORTABLE_PAT:-}" ]]; then
       portable_dir="$(mktemp -d)"
+      # The kernel-keyring key provider is broken on this host. pass-cli links
+      # the persistent keyring into the session keyring, and the exe.dev kernel
+      # then rejects the following KEYCTL_SEARCH with EACCES, so login fails
+      # with NoStorageAccess(AccessDenied). Store the database key on the
+      # filesystem instead. It lands in PROTON_PASS_SESSION_DIR, which here is
+      # the mktemp portable_dir that cleanup() deletes after use, so the key
+      # does not persist.
+      export PROTON_PASS_KEY_PROVIDER=fs
     fi
 
     command_status=0
