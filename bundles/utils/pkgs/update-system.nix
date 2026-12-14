@@ -144,7 +144,7 @@ writeShellApplication {
       sudo systemctl --user -M "''${USER}@" stop hermes-dashboard.service
 
       hermes update --yes
-      hermes plugins update
+      hermes plugins update --yes
 
       curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh | bash
 
