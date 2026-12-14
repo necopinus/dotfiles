@@ -145,10 +145,12 @@
     homeConfigurations = {
       "exedev" = mkLinuxHomeConfig "x86_64-linux" "exedev" [
         ./bundles/hacking
+        ./bundles/maple-proxy
         ./bundles/opencode
       ];
       "hermes" = mkLinuxHomeConfig "x86_64-linux" "exedev" [
         ./bundles/hermes
+        ./bundles/maple-proxy
         ./bundles/opencode
       ];
     };

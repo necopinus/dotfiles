@@ -1,0 +1,124 @@
+{
+  "inkling-2-small": {
+    "name": "Inkling 2 Small",
+    "limit": { "context": 524288, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": {
+        "supported": true,
+        "toggle": false,
+        "effort": ["minimal", "low", "medium", "high", "xhigh"]
+      }
+    }
+  },
+  "inkling-2-small-uncensored": {
+    "name": "Inkling 2 Small Uncensored",
+    "limit": { "context": 1048576, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": {
+        "supported": true,
+        "toggle": false,
+        "effort": ["minimal", "low", "medium", "high", "xhigh"]
+      }
+    }
+  },
+  "glm-5-3-flash": {
+    "name": "GLM-5.3 Flash",
+    "limit": { "context": 1048576, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": {
+        "supported": true,
+        "toggle": false,
+        "effort": ["low", "high", "max"]
+      }
+    }
+  },
+  "glm-5-3": {
+    "name": "GLM 5.3",
+    "limit": { "context": 262144, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text"],
+      "reasoning": {
+        "supported": true,
+        "toggle": false,
+        "effort": ["low", "high", "max"]
+      }
+    }
+  },
+  "kimi-k3-1-pro": {
+    "name": "Kimi K3.1 Pro",
+    "limit": { "context": 1048576, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": {
+        "supported": true,
+        "toggle": false,
+        "effort": ["low", "high", "max"]
+      }
+    }
+  },
+  "deepseek-v4-1-flash": {
+    "name": "DeepSeek V4.1 Flash",
+    "limit": { "context": 1048576, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": {
+        "supported": true,
+        "toggle": true,
+        "effort": ["low", "high", "xhigh", "max"]
+      }
+    }
+  },
+  "deepseek-v4-1-flash-1017-uncensored": {
+    "name": "DeepSeek V4.1 Flash Uncensored",
+    "limit": { "context": 1048576, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": {
+        "supported": true,
+        "toggle": true,
+        "effort": ["low", "high", "xhigh", "max"]
+      }
+    }
+  },
+  "gpt-oss-120b": {
+    "name": "OpenAI GPT-OSS 120B",
+    "limit": { "context": 131072, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text"],
+      "reasoning": {
+        "supported": true,
+        "toggle": false,
+        "effort": ["low", "medium", "high"]
+      }
+    }
+  },
+  "gemma4-31b": {
+    "name": "Gemma 4 31B",
+    "limit": { "context": 262144, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text", "image"],
+      "reasoning": { "supported": true, "toggle": true }
+    }
+  },
+  "llama3-3-70b": {
+    "name": "Llama 3.3 70B",
+    "limit": { "context": 131072, "output": 32000 },
+    "capabilities": {
+      "tools": true,
+      "input": ["text"],
+      "reasoning": { "supported": false }
+    }
+  }
+}

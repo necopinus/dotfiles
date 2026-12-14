@@ -75,6 +75,15 @@ subagents:
 `@explore` is read-only and returns a concise summary. `@general` has full tool
 access and can parallelize independent units of work.
 
+## Maple Research Proxy
+
+The `maple-proxy` bundle runs a local Maple Research proxy as a user systemd
+service (`maple-proxy.service`, loopback port 8080, no stored API key).
+OpenCode exposes it as the `maple-local` provider, and the `opencode` alias
+launches through `opencode-maple`, which fetches `MAPLE_API_KEY` from Proton
+Pass at startup. Run `bundles/maple-proxy/pkgs/maple-proxy/check-updates.sh`
+to check for new proxy releases and model catalog drift.
+
 ## Code Intelligence
 
 Prefer LSP over Grep/Glob/Read for code navigation:

@@ -311,6 +311,13 @@ if [[ "$OS" == "Linux" ]]; then
   sudo "$(command -v non-nixos-gpu-setup)"
 fi
 
+# Let user systemd units (maple-proxy on both targets, hermes on kitsune)
+# start at boot without a login.
+#
+if [[ "$OS" == "Linux" ]]; then
+  sudo loginctl enable-linger "$USER"
+fi
+
 # Garbage collection
 #
 nix-collect-garbage -d
@@ -336,7 +343,6 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
   # Systemd setup
   #
   mkdir -p "$HOME/.hermes/hermes-relay"
-  sudo loginctl enable-linger "$USER"
 
   # Link the skills installed into the Nix profile (see
   # bundles/opencode/pkgs) into Hermes' skills directory. The links point

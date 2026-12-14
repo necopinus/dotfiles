@@ -9,7 +9,18 @@
     simple-english = pkgs.callPackage ./pkgs/simple-english {};
     ephemeral-git = pkgs.callPackage ../git/pkgs/ephemeral-git.nix {};
   };
+
+  # The maple-proxy bundle sets opencode.wrapper to inject MAPLE_API_KEY
+  # from Proton Pass at launch. Without it, launch opencode directly.
+  # --standalone lives here, not in the wrapper, so opencode can still be
+  # called without it when desired.
+  launcher =
+    if config.opencode.wrapper == null
+    then "${config.programs.opencode.package}/bin/opencode --standalone"
+    else "${config.opencode.wrapper}/bin/opencode-maple --standalone";
 in {
+  imports = [./wrapper-option.nix];
+
   programs.opencode = {
     enable = true;
 
@@ -141,19 +152,19 @@ in {
   xdg.configFile."bash/rc.d/opencode.sh" = {
     enable = config.programs.bash.enable;
     text = ''
-      alias opencode="${config.programs.opencode.package}/bin/opencode --standalone"
+      alias opencode="${launcher}"
     '';
   };
   xdg.configFile."zsh/rc.d/opencode.zsh" = {
     enable = config.programs.zsh.enable;
     text = ''
-      alias opencode="${config.programs.opencode.package}/bin/opencode --standalone"
+      alias opencode="${launcher}"
     '';
   };
   xdg.configFile."fish/rc.d/opencode.fish" = {
     enable = config.programs.fish.enable;
     text = ''
-      alias opencode "${config.programs.opencode.package}/bin/opencode --standalone"
+      alias opencode "${launcher}"
     '';
   };
 }
