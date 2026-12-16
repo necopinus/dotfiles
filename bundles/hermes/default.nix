@@ -126,7 +126,7 @@ in {
     };
     Service = {
       Type = "simple";
-      ExecStart = "${venv}/bin/python -m hermes_cli.main gateway run";
+      ExecStart = "${hermesHome}/hermes-agent/.hermes/bin/hermes gateway run";
       WorkingDirectory = hermesHome;
       Environment = commonEnv;
       Restart = "always";
@@ -137,8 +137,8 @@ in {
       KillMode = "mixed";
       KillSignal = "SIGTERM";
       ExecReload = "/bin/kill -USR1 $MAINPID";
-      ExecStop = "-${venv}/bin/python -m gateway.systemd_stop_mark";
-      ExecStopPost = "-${venv}/bin/python -m gateway.cgroup_cleanup";
+      ExecStop = "-${hermesHome}/hermes-agent/.hermes/bin/hermes --run-module gateway.systemd_stop_mark";
+      ExecStopPost = "-${hermesHome}/hermes-agent/.hermes/bin/hermes --run-module gateway.cgroup_cleanup";
       TimeoutStopSec = 70;
       StandardOutput = "journal";
       StandardError = "journal";
