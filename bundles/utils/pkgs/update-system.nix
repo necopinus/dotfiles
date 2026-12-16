@@ -57,7 +57,6 @@ writeShellApplication {
     HERMES_SERVICES_STOPPED=0
     function restartHermesServices {
       if [[ "$HERMES_SERVICES_STOPPED" == 1 ]]; then
-        sudo systemctl --user -M "''${USER}@" start hermes-dashboard.service
         sudo systemctl --user -M "''${USER}@" start hermes-gateway.service
         HERMES_SERVICES_STOPPED=0
       fi
@@ -139,9 +138,14 @@ writeShellApplication {
     if [[ "$(hostname)" == "kitsune" ]]; then
       HERMES_SERVICES_STOPPED=1
       sudo systemctl --user -M "''${USER}@" stop hermes-gateway.service
-      sudo systemctl --user -M "''${USER}@" stop hermes-dashboard.service
 
       hermes update --yes
+      # Realign ~/.hermes/node with the PM-recorded Node toolchain: hermes
+      # update may install a new Node. Non-fatal — the daily node-sync cron
+      # watchdog reports and repairs drift independently.
+      if [[ -f "$HOME/.hermes/scripts/node_sync.py" ]]; then
+        python3 "$HOME/.hermes/scripts/node_sync.py"
+      fi
       hermes plugins update --yes
 
       curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh | bash

@@ -117,56 +117,32 @@ in {
   # Requires `sudo loginctl enable-linger $USER` so the user manager
   # (and these units) start at boot without any login.
   #
-  systemd.user.services = {
-    hermes-gateway = {
-      Unit = {
-        Description = "Hermes Agent Gateway - Messaging Platform Integration";
-        StartLimitIntervalSec = 0;
-      };
-      Service = {
-        Type = "simple";
-        ExecStart = "${venv}/bin/python -m hermes_cli.main gateway run";
-        WorkingDirectory = hermesHome;
-        Environment = commonEnv;
-        Restart = "always";
-        RestartSec = 5;
-        RestartForceExitStatus = 75;
-        SuccessExitStatus = 75;
-        RestartPreventExitStatus = 78;
-        KillMode = "mixed";
-        KillSignal = "SIGTERM";
-        ExecReload = "/bin/kill -USR1 $MAINPID";
-        ExecStopPost = "-${venv}/bin/python -m gateway.cgroup_cleanup";
-        TimeoutStopSec = 90;
-        StandardOutput = "journal";
-        StandardError = "journal";
-      };
-      Install.WantedBy = ["default.target"];
+  systemd.user.services.hermes-gateway = {
+    Unit = {
+      Description = "Hermes Agent Gateway - WebUI, dashboard, and messaging clients";
+      StartLimitIntervalSec = 0;
+      After = ["network-online.target"];
+      Wants = ["network-online.target"];
     };
-
-    hermes-dashboard = {
-      Unit = {
-        Description = "Hermes Agent Dashboard - Online Portal";
-        StartLimitIntervalSec = 0;
-      };
-      Service = {
-        Type = "simple";
-        ExecStart = "${venv}/bin/python -m hermes_cli.main dashboard --host 0.0.0.0 --no-open";
-        WorkingDirectory = hermesHome;
-        Environment = commonEnv;
-        Restart = "always";
-        RestartSec = 5;
-        RestartForceExitStatus = 75;
-        SuccessExitStatus = 75;
-        RestartPreventExitStatus = 78;
-        KillMode = "mixed";
-        KillSignal = "SIGTERM";
-        ExecReload = "/bin/kill -USR1 $MAINPID";
-        TimeoutStopSec = 90;
-        StandardOutput = "journal";
-        StandardError = "journal";
-      };
-      Install.WantedBy = ["default.target"];
+    Service = {
+      Type = "simple";
+      ExecStart = "${venv}/bin/python -m hermes_cli.main gateway run";
+      WorkingDirectory = hermesHome;
+      Environment = commonEnv;
+      Restart = "always";
+      RestartSec = 5;
+      RestartForceExitStatus = 75;
+      SuccessExitStatus = 75;
+      RestartPreventExitStatus = 78;
+      KillMode = "mixed";
+      KillSignal = "SIGTERM";
+      ExecReload = "/bin/kill -USR1 $MAINPID";
+      ExecStop = "-${venv}/bin/python -m gateway.systemd_stop_mark";
+      ExecStopPost = "-${venv}/bin/python -m gateway.cgroup_cleanup";
+      TimeoutStopSec = 70;
+      StandardOutput = "journal";
+      StandardError = "journal";
     };
+    Install.WantedBy = ["default.target"];
   };
 }

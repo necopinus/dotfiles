@@ -62,7 +62,6 @@ writeShellApplication {
     HERMES_SERVICES_STOPPED=0
     function restartHermesServices {
       if [[ "$HERMES_SERVICES_STOPPED" == 1 ]]; then
-        sudo systemctl --user -M "''${USER}@" start hermes-dashboard.service
         sudo systemctl --user -M "''${USER}@" start hermes-gateway.service
         HERMES_SERVICES_STOPPED=0
       fi
@@ -126,7 +125,6 @@ writeShellApplication {
     if [[ "$(hostname)" == "kitsune" ]]; then
       HERMES_SERVICES_STOPPED=1
       sudo systemctl --user -M "''${USER}@" stop hermes-gateway.service
-      sudo systemctl --user -M "''${USER}@" stop hermes-dashboard.service
 
       hermes backup
 
