@@ -168,32 +168,5 @@ in {
       };
       Install.WantedBy = ["default.target"];
     };
-
-    hermes-relay = {
-      Unit = {
-        Description = "Hermes-Relay Server - WSS Bridge for Android App";
-        Documentation = "https://github.com/Codename-11/hermes-relay/blob/main/docs/relay-server.md";
-        StartLimitIntervalSec = 600;
-        StartLimitBurst = 5;
-      };
-      Service = {
-        Type = "simple";
-        ExecStart = "${venv}/bin/python -m hermes_cli.main relay start --no-ssl --log-level INFO";
-        WorkingDirectory = "${hermesHome}/hermes-relay";
-        Environment = commonEnv;
-        Restart = "on-failure";
-        RestartSec = 30;
-        RestartForceExitStatus = 75;
-        SuccessExitStatus = 75;
-        RestartPreventExitStatus = 78;
-        KillMode = "mixed";
-        KillSignal = "SIGTERM";
-        ExecReload = "/bin/kill -USR1 $MAINPID";
-        TimeoutStopSec = 90;
-        StandardOutput = "journal";
-        StandardError = "journal";
-      };
-      Install.WantedBy = ["default.target"];
-    };
   };
 }

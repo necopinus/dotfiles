@@ -340,10 +340,6 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
   #
   curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh | bash
 
-  # Systemd setup
-  #
-  mkdir -p "$HOME/.hermes/hermes-relay"
-
   # Link the skills installed into the Nix profile (see
   # bundles/opencode/pkgs) into Hermes' skills directory. The links point
   # at the profile path rather than the Nix store, so later home-manager
@@ -424,8 +420,6 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
     hermes plugins enable web-exa
     hermes plugins enable video_gen/xai
     hermes plugins enable web-xai
-
-    hermes plugins install Codename-11/hermes-relay/plugin --enable
   fi
 fi
 
