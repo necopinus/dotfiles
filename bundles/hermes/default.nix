@@ -23,9 +23,10 @@
   # from config.home.homeDirectory.
   #
   servicePath = builtins.concatStringsSep ":" [
-    "${venv}/bin"
+    "${hermesHome}/hermes-agent/.hermes/bin"
     "${hermesHome}/hermes-agent/node_modules/.bin"
     "${hermesHome}/node/bin"
+    "${venv}/bin"
     "${config.home.homeDirectory}/.local/bin"
     "${config.home.homeDirectory}/.nix-profile/bin"
     "/nix/var/nix/profiles/default/bin"
