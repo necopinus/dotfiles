@@ -162,6 +162,12 @@ writeShellApplication {
         hermes completion fish > "$XDG_CONFIG_HOME"/fish/completions/hermes.fish
       fi
 
+      # FIXME: Remove once mnemosyne-memory 4.1.0+ is released
+      # Force-re-enable mnemosyne plugin; in order to avoid issues with
+      # other Hermes plugins, run the mnemosyn-onnxruntime-override
+      # skill after upgrade and then restart the gateway process
+      hermes plugins enable mnemosyne
+
       restartHermesServices
     fi
 
