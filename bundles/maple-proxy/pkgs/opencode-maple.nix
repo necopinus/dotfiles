@@ -3,11 +3,18 @@
   writeShellApplication,
   opencode,
   maple-pass-key,
+  extraPackages ? [],
 }:
 writeShellApplication {
   name = "opencode-maple";
 
-  runtimeInputs = [maple-pass-key];
+  # home-manager's installed `opencode` wrapper suffixes extraPackages onto
+  # PATH, but that wrapped package is internal to the module: the option
+  # `config.programs.opencode.package` is the raw build, which this wrapper
+  # execs. Carry the same extraPackages here so sessions launched through
+  # opencode-maple get the identical tool set (ephemeral-git, linters, LSP
+  # servers) as sessions launched through the plain alias.
+  runtimeInputs = [maple-pass-key] ++ extraPackages;
 
   # Launch OpenCode with MAPLE_API_KEY fetched from Proton Pass. The key
   # lives only in this process tree's environment. If Proton Pass is

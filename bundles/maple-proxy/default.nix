@@ -20,6 +20,10 @@
     opencode-maple = pkgs.callPackage ./pkgs/opencode-maple.nix {
       opencode = config.programs.opencode.package;
       inherit (localPkgs) maple-pass-key;
+      # The wrapper execs the raw opencode build (home-manager's wrapped
+      # package is not exposed as an option), so it must carry extraPackages
+      # itself; see the comment in opencode-maple.nix.
+      inherit (config.programs.opencode) extraPackages;
     };
   };
 in {
