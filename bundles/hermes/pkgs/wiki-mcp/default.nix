@@ -55,6 +55,16 @@ buildNpmPackage {
   #   3.x dependencies; drop once upstream's dependency tree resolves
   #   minimatch >= 11.0.1 without an override.
   #
+  # - 0004-security-parse5-8.1.1.patch:
+  #   overrides.parse5 ^8.1.1 (GHSA-wp8c-jm64-5g84, CVE-2026-133245).
+  #   jsdom 25 declares parse5 ^7.1.2, so the fix is out of range and needs
+  #   an override. parse5 8 is ESM-only; jsdom 25 loads it via require(esm),
+  #   which needs Node ^20.19 || ^22.12 || >=24. The pinned nodejs satisfies
+  #   this, and postBuild smoke-tests the jsdom path because htmlToText's
+  #   silent regex fallback would otherwise mask a broken parser. Drop once
+  #   upstream's tree resolves parse5 >= 8.1.1 without an override
+  #   (jsdom >= 31.1.0 declares parse5 ^8.1.1).
+  #
   # The patches touch only package.json; the vendored lockfile below is
   # regenerated from the patched manifest.
   #
@@ -79,6 +89,7 @@ buildNpmPackage {
     ./0001-security-readability-0.6.0.patch
     ./0002-security-vitest4-tsup8-esbuild-override.patch
     ./0003-security-minimatch-11.0.1.patch
+    ./0004-security-parse5-8.1.1.patch
   ];
 
   postPatch = ''
@@ -101,13 +112,25 @@ buildNpmPackage {
 
   postBuild = ''
     test -f dist/index.js
+    # Prove the real jsdom/parse5 path works under the build's Node.
+    # htmlToText's silent regex fallback would otherwise mask a broken
+    # parse5 (see patch 0004: parse5 8 is ESM-only, loaded via require(esm)).
+    ${nodejs}/bin/node -e '
+      const { JSDOM } = require("jsdom");
+      const dom = new JSDOM("<p>Hello <strong>parse5</strong></p>");
+      const text = dom.window.document.body.textContent;
+      if (text !== "Hello parse5") {
+        throw new Error("jsdom/parse5 smoke test failed: " + text);
+      }
+      dom.serialize();
+    '
   '';
 
   postInstall = ''
     test -x $out/bin/wiki-mcp
   '';
 
-  npmDepsHash = "sha256-1J2hkZ6mEfLtk/97eEbSToqL778tyaDBZY6bhPDqbRw=";
+  npmDepsHash = "sha256-FYh4TH9p3Nu1vHQMADjUV5KqxtseJ27a9CRIiYEn4WM=";
 
   meta = {
     description = "MCP server for Wikipedia and Wikidata APIs";

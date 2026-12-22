@@ -16,6 +16,9 @@
 #   0003-security-minimatch-11.0.1.patch
 #     -> @typescript-eslint/typescript-estree resolves minimatch >= 11.0.1
 #        without an override
+#   0004-security-parse5-8.1.1.patch
+#     -> upstream's tree resolves parse5 >= 8.1.1 without an override
+#        (jsdom >= 31.1.0)
 #
 # Exit 0 when the pin is current, 1 when an update exists, 2 on check failure.
 set -euo pipefail
@@ -63,6 +66,7 @@ if [[ "${pinned}" == "${latest}" ]]; then
   check_floor "@mozilla/readability" "0.6.0" "drop 0001-security-readability-0.6.0.patch" || true
   check_floor "vitest" "4.1.12" "drop 0002-security-vitest4-tsup8-esbuild-override.patch (with tsup >= 8.5.1)" || true
   check_floor "tsup" "8.5.1" "drop 0002-security-vitest4-tsup8-esbuild-override.patch (with vitest >= 4.1.12)" || true
+  check_floor "jsdom" "31.1.0" "drop 0004-security-parse5-8.1.1.patch" || true
   exit 0
 fi
 
@@ -83,6 +87,7 @@ else
   echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0001-security-readability-0.6.0.patch"
   echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0002-security-vitest4-tsup8-esbuild-override.patch"
   echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0003-security-minimatch-11.0.1.patch"
+  echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0004-security-parse5-8.1.1.patch"
   echo "  npm install --package-lock-only"
   echo "  cp package-lock.json ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/package-lock.json"
   echo "keep the transitive security floors listed in default.nix when you do"
@@ -91,5 +96,6 @@ fi
 check_floor "@mozilla/readability" "0.6.0" "drop 0001-security-readability-0.6.0.patch" || true
 check_floor "vitest" "4.1.12" "drop 0002-security-vitest4-tsup8-esbuild-override.patch (with tsup >= 8.5.1)" || true
 check_floor "tsup" "8.5.1" "drop 0002-security-vitest4-tsup8-esbuild-override.patch (with vitest >= 4.1.12)" || true
+check_floor "jsdom" "31.1.0" "drop 0004-security-parse5-8.1.1.patch" || true
 
 exit 1
