@@ -66,9 +66,8 @@
     # overlay (a `final: prev: { ... }` function) and should carry a comment
     # naming the upstream report and the condition for removing it. To add a
     # workaround, drop a new .nix file into that directory; to remove one,
-    # delete its file. Only the Linux targets consume these packages, so the
-    # overlays are applied in mkLinuxHomeConfig below, not to the macOS
-    # system.
+    # delete its file. The overlays are applied to both the Linux and macOS
+    # targets.
     #
     # Load every regular .nix file in ./overlays in a stable (sorted) order.
     # Non-.nix files such as .keep are ignored, and an empty directory yields
@@ -139,6 +138,7 @@
       modules = [
         {
           nixpkgs.config.allowUnfree = true;
+          nixpkgs.overlays = overlays;
           system.stateVersion = nixDarwinStateVersion;
           system.primaryUser = "necopinus";
           users.users.necopinus = {
