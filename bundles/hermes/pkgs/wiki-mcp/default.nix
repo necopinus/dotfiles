@@ -78,9 +78,9 @@ buildNpmPackage {
   #   fast-uri          >= 3.1.9   (GHSA-w74x-v6f9-j3xg, GHSA-xhq7-xmqj-769h,
   #                                 GHSA-wjr9-j795-jxcr, GHSA-333x-w4r6-6crp)
   #   ip-address        >= 10.7.4  (GHSA-rxp7-6hxx-x8q5)
-  #   hono              >= 4.13.16 (GHSA-4m76-xfj5-7975, GHSA-h7mg-cq63-vhpq,
+  #   hono              >= 4.13.26 (GHSA-4m76-xfj5-7975, GHSA-h7mg-cq63-vhpq,
   #                                 GHSA-3gg2-335m-rxc6, GHSA-46wx-v44x-9hh2,
-  #                                 GHSA-4h7h-rv7c-7m2v)
+  #                                 GHSA-4h7h-rv7c-7m2v, GHSA-fchq-xxfc-3c5m)
   #   @hono/node-server >= 2.1.6   (GHSA-qv5m-9pm6-hqp3, GHSA-jpvv-r467-5p4w)
   #   cross-spawn       >= 7.1.1   (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh,
   #                                 GHSA-w3gc-668g-rf8f)
@@ -130,7 +130,7 @@ buildNpmPackage {
     test -x $out/bin/wiki-mcp
   '';
 
-  npmDepsHash = "sha256-FYh4TH9p3Nu1vHQMADjUV5KqxtseJ27a9CRIiYEn4WM=";
+  npmDepsHash = "sha256-VnP9F4bJkvjl5Iv3NkzPKF7A9l8fLtX+dAgfG5tFNcY=";
 
   meta = {
     description = "MCP server for Wikipedia and Wikidata APIs";
