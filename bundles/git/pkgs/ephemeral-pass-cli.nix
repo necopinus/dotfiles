@@ -45,9 +45,19 @@ writeShellApplication {
     run_with_timeout() {
       local seconds="$1"
       local command_status=0
+      local stdin_fd
 
-      run_pass_cli &
-      command_pid=$!
+      # Bash redirects stdin to /dev/null for background commands in a
+      # non-interactive shell. Duplicate stdin first so pass-cli can still
+      # read from the terminal for login prompts.
+      if exec {stdin_fd}<&0; then
+        run_pass_cli <&"$stdin_fd" {stdin_fd}>&- &
+        command_pid=$!
+        exec {stdin_fd}<&-
+      else
+        run_pass_cli &
+        command_pid=$!
+      fi
       (
         sleep "$seconds"
         kill -TERM "$command_pid" >/dev/null 2>&1 || true

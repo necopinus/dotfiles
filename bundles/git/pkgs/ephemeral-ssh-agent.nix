@@ -52,9 +52,19 @@ writeShellApplication {
       local seconds="$1"
       shift
       local command_status=0
+      local stdin_fd
 
-      "$@" &
-      command_pid=$!
+      # Bash redirects stdin to /dev/null for background commands in a
+      # non-interactive shell. Duplicate stdin first so the command can still
+      # read from the terminal for prompts.
+      if exec {stdin_fd}<&0; then
+        "$@" <&"$stdin_fd" {stdin_fd}>&- &
+        command_pid=$!
+        exec {stdin_fd}<&-
+      else
+        "$@" &
+        command_pid=$!
+      fi
       (
         sleep "$seconds"
         kill -TERM "$command_pid" >/dev/null 2>&1 || true
