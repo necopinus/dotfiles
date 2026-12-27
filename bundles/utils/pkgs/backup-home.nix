@@ -167,9 +167,7 @@ writeShellApplication {
     mkBackupList "$HOME/.mnemosyne"
     mkBackupList "$HOME/workspace"
     mkBackupList "$HOME/.xurl"
-    mkBackupList "$XDG_DATA_HOME/tirith"
     mkBackupList "$XDG_STATE_HOME/hermes"
-    mkBackupList "$XDG_STATE_HOME/tirith"
     find "$HOME" -mindepth 1 -maxdepth 1 -type f -name 'hermes-backup-*.zip' >> "$BACKUP_LIST"
 
     mkBackupList "$HOME/.bash_history"

@@ -59,7 +59,6 @@ in {
     agent-browser
     clang
     playwright-test
-    tirith
 
     #### Tools ####
     lmodern # Needed by texliveMedium
