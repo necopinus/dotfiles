@@ -1,8 +1,7 @@
 ---
 description: Review code for security, quality, and best practices
 mode: subagent
-model: opencode-go/kimi-k3.1-pro
-temperature: 0.2
+model: opencode-go/amazon-ergo-1.0
 ---
 # Code Review
 

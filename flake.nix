@@ -61,6 +61,28 @@
       ./systems/macos
     ];
 
+    # Temporary workarounds for upstream nixpkgs build failures live in
+    # ./overlays, one overlay per file. Each file is a standard nixpkgs
+    # overlay (a `final: prev: { ... }` function) and should carry a comment
+    # naming the upstream report and the condition for removing it. To add a
+    # workaround, drop a new .nix file into that directory; to remove one,
+    # delete its file. Only the Linux targets consume these packages, so the
+    # overlays are applied in mkLinuxHomeConfig below, not to the macOS
+    # system.
+    #
+    # Load every regular .nix file in ./overlays in a stable (sorted) order.
+    # Non-.nix files such as .keep are ignored, and an empty directory yields
+    # no overlays. New files must be `git add`ed before the flake can see
+    # them, because a flake only reads git-tracked paths.
+    overlays = let
+      entries = builtins.readDir ./overlays;
+      names =
+        builtins.filter
+        (name: entries.${name} == "regular" && nixpkgs.lib.hasSuffix ".nix" name)
+        (builtins.attrNames entries);
+    in
+      map (name: import ./overlays/${name}) (builtins.sort (a: b: a < b) names);
+
     # Linux home-manager configuration factory. Takes the architecture
     # (e.g. "aarch64-linux"), the username, and any extra module imports
     # to layer on top of the common ones.
@@ -72,7 +94,12 @@
         #
         #   https://discourse.nixos.org/t/two-ways-to-write-a-home-manager-flake-is-legacypackages-needed/28109
         #
-        pkgs = nixpkgs.legacyPackages.${arch};
+        # `.extend` layers the ./overlays workarounds onto that same package
+        # set. home-manager re-imports nixpkgs from `pkgs.path` carrying
+        # `pkgs.overlays`, and `.extend` appends to that list, so the
+        # overrides survive the re-import. composeManyExtensions folds the
+        # per-file overlays into one; an empty list is the identity overlay.
+        pkgs = nixpkgs.legacyPackages.${arch}.extend (nixpkgs.lib.composeManyExtensions overlays);
 
         modules =
           [

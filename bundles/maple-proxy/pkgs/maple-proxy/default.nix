@@ -5,19 +5,19 @@
   autoPatchelfHook,
 }: let
   # Release tag of the Maple app. The proxy binary inside reports its own
-  # version (0.6.1 at this pin); upstream ships both under the same tag.
-  version = "3.4.11";
+  # version (0.6.4 at this pin); upstream ships both under the same tag.
+  version = "3.4.14";
 
   # Per-platform release archives with the hashes published in the
   # release's maple-proxy-release-final.sha256 checksum file.
   sources = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = "sha256-Cm070phYrG4+F3dP70ft5NepTXf13Gu8VRgaspe8n9U=";
+      hash = "sha256-AE3YCJVLpgbD1ggXMvLDVJ7FB0IgwYHbynvpJdJezdQ=";
     };
     aarch64-linux = {
       arch = "aarch64";
-      hash = "sha256-eLw3WVN2+G+zJb5wwPkBU+cagHYmIUUstnPpcudESMU=";
+      hash = "sha256-Ti0q+OI8YypGYwVzZ7jEUe1ZbWK1dSpnTPAbxusDnMQ=";
     };
   };
   source =

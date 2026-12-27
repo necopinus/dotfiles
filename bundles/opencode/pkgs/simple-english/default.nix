@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "simple-english";
-  version = "2.1.2";
+  version = "3.0.3";
 
   src = fetchFromGitHub {
     owner = "AminBlg";
     repo = "SimpleEnglish";
-    tag = "v2.1.2";
-    hash = "sha256-/2IZGQg5RaXsbB2a+anFlD6lLFIOuBzJxXCZVDNhW8I=";
+    tag = "v3.0.3";
+    hash = "sha256-ig7+PdAbPR9gMdNdFj662JRIy4L3FL1Um2eFj+Yb174=";
   };
 
   # Upstream ships the skill (SKILL.md + references/) under

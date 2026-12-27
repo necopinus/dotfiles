@@ -54,14 +54,7 @@ commands whose output might be large.
 
 ## Model Hierarchy & Subagent Delegation
 
-The primary agent and `@code-review` run on `opencode-go/qwen4-max`, a model
-that is capable but expensive. The built-in `@general` and `@explore` subagents
-run on `opencode-go/deepseek-v4.1-flash`. This model is cheaper but still
-capable of routine work. The `small_model` is `opencode-go/deepseek-v4.1-flash`
-for ephemeral tasks.
-
-To minimize monetary cost and context window pressure, delegate routine work to
-subagents:
+To minimize context window pressure, delegate routine work to subagents:
 
 - - **Delegate exploration to `@explore`** instead of reading many files
   directly.
@@ -118,13 +111,13 @@ or the temporary SSH agent cannot start, stop and ask the user for assistance.
 
 When making a commit, always add `Co-authored-by: OpenCode
 ($CURRENT_MODEL_IDENTIFIER) <noreply@opencode.ai>` as the *last* paragraph of
-the commit message. For example, if the in-use model is Qwen 4 Max and the
-desired commit message is "Added more cowbell", run:
+the commit message. For example, if the in-use model is DeepSeek V4.1 Flash and
+the desired commit message is "Added more cowbell", run:
 
 ```bash
 ephemeral-git commit \
   -m "Added more cowbell" \
-  -m "Co-authored-by: OpenCode (qwen4-max) <noreply@opencode.ai>"
+  -m "Co-authored-by: OpenCode (deepseek-v4.1-flash) <noreply@opencode.ai>"
 ```
 
 The helper supplies the configured author identity and signing key. It also

@@ -82,7 +82,7 @@ in {
       cli = true;
     };
     settings = {
-      model = "opencode-go/qwen4-max";
+      model = "opencode-go/deepseek-v4.1-flash";
       small_model = "opencode-go/deepseek-v4.1-flash";
       shell = "bash";
       # Shadow the built-in `general` and `explore` subagents to use a

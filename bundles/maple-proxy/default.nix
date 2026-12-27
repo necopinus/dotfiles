@@ -80,7 +80,7 @@ in {
     package = "@opencode/ai/providers/openai-compatible";
     settings.baseURL = "http://127.0.0.1:${toString port}/v1";
     # Model catalog reconciled against the live /v1/models endpoint and
-    # https://maple.ai/docs/proxy/models on 2026-12-14. models.json is the
+    # https://maple.ai/docs/proxy/models on 2026-12-27. models.json is the
     # single source of truth; the package's check-updates.sh diffs it
     # against the live catalog when a key and the running proxy are
     # reachable. Notes:

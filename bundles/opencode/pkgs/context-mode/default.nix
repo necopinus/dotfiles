@@ -7,11 +7,11 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "context-mode";
-  version = "2.2.20";
+  version = "2.2.25";
 
   src = fetchurl {
-    url = "https://registry.npmjs.org/context-mode/-/context-mode-2.2.20.tgz";
-    hash = "sha256-J7/RB1yBDtXGsQWGvITw7SHx9A4/U65lV1UOnlpzINM=";
+    url = "https://registry.npmjs.org/context-mode/-/context-mode-2.2.25.tgz";
+    hash = "sha256-dMK5llK+FJtSYoYIccLE38SYcJy8o+X6pDR4g1AORXM=";
   };
 
   # Unlike wiki-mcp (whose npm tarball is broken), context-mode's tarball is
