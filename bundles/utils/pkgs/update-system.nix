@@ -111,6 +111,9 @@ writeShellApplication {
       elif [[ "$(hostname)" == "kitsune" ]]; then
         home-manager switch --flake .#hermes
         sudo "$(command -v non-nixos-gpu-setup)"
+      elif [[ "$(hostname)" == "trashpanda" ]]; then
+        home-manager switch --flake .#opencode
+        sudo "$(command -v non-nixos-gpu-setup)"
       elif [[ "$USER" == "exedev" ]]; then
         home-manager switch --flake .#exedev
         sudo "$(command -v non-nixos-gpu-setup)"
