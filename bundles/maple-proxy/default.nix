@@ -2,9 +2,11 @@
 # integration. The proxy listens on loopback only and holds no API key;
 # every client authenticates per request with its own Maple key.
 #
-# This bundle expects the opencode bundle to be imported alongside it (it
-# sets the `opencode.wrapper` option declared there). Both Linux targets in
-# flake.nix import both bundles.
+# The OpenCode integration applies only when the opencode bundle is imported
+# (it checks `programs.opencode.enable`), and targets without OpenCode still
+# get the proxy service. Importing the shared wrapper option declaration
+# keeps the `opencode.wrapper` definition below valid even when the opencode
+# bundle is absent.
 {
   config,
   lib,
@@ -27,6 +29,8 @@
     };
   };
 in {
+  imports = [../opencode/wrapper-option.nix];
+
   home.packages =
     [
       localPkgs.maple-proxy
