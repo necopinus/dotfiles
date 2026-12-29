@@ -147,6 +147,16 @@ in {
     };
   };
 
+  # OpenCode accesses repos using an access token stored in the credential
+  # store.
+  #
+  programs.git.settings = {
+    credential = {
+      helper = "store";
+      useHttpPath = true;
+    };
+  };
+
   # Launch OpenCode in stand-alone mode to prevent surprises
   #
   xdg.configFile."bash/rc.d/opencode.sh" = {

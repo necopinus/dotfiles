@@ -95,9 +95,7 @@ in {
   programs.uv.enable = true;
 
   # Hermes makes on-demand commits to a small set of repos using a
-  # tightly-scoped access token stored in the credential store. Every
-  # other system uses SSH keys exclusively, so the helper config lives
-  # here rather than in bundles/git (which is shared by all systems).
+  # tightly-scoped access token stored in the credential store.
   #
   programs.git.settings = {
     credential = {

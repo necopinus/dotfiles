@@ -286,6 +286,8 @@ fi
     activateConfiguration .#darwinConfigurations.macos.system
   elif [[ "$HOST_NAME" == "kitsune" ]]; then
     activateConfiguration .#homeConfigurations.hermes.activationPackage
+  elif [[ "$HOST_NAME" == "trashpanda" ]]; then
+    activateConfiguration .#homeConfigurations.opencode.activationPackage
   elif [[ "$USER" == "exedev" ]]; then
     activateConfiguration .#homeConfigurations.exedev.activationPackage
   else
@@ -311,8 +313,8 @@ if [[ "$OS" == "Linux" ]]; then
   sudo "$(command -v non-nixos-gpu-setup)"
 fi
 
-# Let user systemd units (maple-proxy on both targets, hermes on kitsune)
-# start at boot without a login.
+# Let user systemd units (maple-proxy on kitsune and trashpanda, hermes on
+# kitsune) start at boot without a login.
 #
 if [[ "$OS" == "Linux" ]]; then
   sudo loginctl enable-linger "$USER"
@@ -374,6 +376,9 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
 
   # Set up OpenCode, if applicable
   #
+  if [[ "$HOST_NAME" == "trashpanda" ]]; then
+    touch "$XDG_CONFIG_HOME"/opencode/env
+  fi
   if [[ -d "$XDG_CONFIG_HOME"/opencode ]]; then
     herdr integration install opencode
   fi
@@ -423,9 +428,9 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
   fi
 fi
 
-# Make sure that SSH is set up on macOS and kitsune.exe.xyz
+# Make sure that SSH is set up when applicable
 #
-if [[ "$OS" == "Darwin" ]] || [[ "$HOST_NAME" == "kitsune" ]]; then
+if [[ "$OS" == "Darwin" ]] || [[ "$HOST_NAME" == "kitsune" ]] || [[ "$HOST_NAME" == "trashpanda" ]]; then
   mkdir -p "$HOME/.ssh"
   chmod 700 "$HOME/.ssh"
   find "$HOME/.ssh" -type d -exec chmod 700 "{}" \;
@@ -433,9 +438,11 @@ if [[ "$OS" == "Darwin" ]] || [[ "$HOST_NAME" == "kitsune" ]]; then
 
   if [[ ! -f "$HOME/.ssh/id_ed25519" ]]; then
     if [[ "$HOST_NAME" == "kitsune" ]]; then
-      ssh-keygen -C "Inaba <inaba@cardboard-iguana.com> ($(date)) [$USER@$HOST_NAME]" -f "$HOME"/.ssh/id_ed25519 -t ed25519
+      ssh-keygen -C "Inaba <inaba@cardboard-iguana.com> ($(date)) [$USER@$HOST_NAME]" -f "$HOME"/.ssh/id_rsa -t rsa -b 4096
+    elif [[ "$HOST_NAME" == "trashpanda" ]]; then
+      ssh-keygen -C "Nathan Acks <nathan.acks@cardboard-iguana.com> + OpenCode ($(date)) [$USER@$HOST_NAME]" -f "$HOME"/.ssh/id_rsa -t rsa -b 4096
     else
-      ssh-keygen -C "Nathan Acks <nathan.acks@cardboard-iguana.com> ($(date)) [$USER@$HOST_NAME]" -f "$HOME"/.ssh/id_ed25519 -t ed25519
+      ssh-keygen -C "Nathan Acks <nathan.acks@cardboard-iguana.com> ($(date)) [$USER@$HOST_NAME]" -f "$HOME"/.ssh/id_rsa -t rsa -b 4096
     fi
     echo ""
     echo "-------------------"

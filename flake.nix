@@ -118,6 +118,7 @@
       exedev = self.homeConfigurations.exedev.activationPackage;
       #gpth-neo = nixpkgs.legacyPackages.x86_64-linux.callPackage ./bundles/utils/pkgs/gpth-neo/default.nix {};
       hermes = self.homeConfigurations.hermes.activationPackage;
+      opencode = self.homeConfigurations.opencode.activationPackage;
       yamlresume = nixpkgs.legacyPackages.x86_64-linux.callPackage ./bundles/media-tools/pkgs/yamlresume/default.nix {};
     };
 
@@ -172,11 +173,13 @@
     homeConfigurations = {
       "exedev" = mkLinuxHomeConfig "x86_64-linux" "exedev" [
         ./bundles/hacking
-        ./bundles/maple-proxy
-        ./bundles/opencode
       ];
       "hermes" = mkLinuxHomeConfig "x86_64-linux" "exedev" [
         ./bundles/hermes
+        ./bundles/maple-proxy
+      ];
+      "opencode" = mkLinuxHomeConfig "x86_64-linux" "exedev" [
+        ./bundles/hacking
         ./bundles/maple-proxy
         ./bundles/opencode
       ];
