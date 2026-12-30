@@ -4,9 +4,8 @@
 #
 # The OpenCode integration applies only when the opencode bundle is imported
 # (it checks `programs.opencode.enable`), and targets without OpenCode still
-# get the proxy service. Importing the shared wrapper option declaration
-# keeps the `opencode.wrapper` definition below valid even when the opencode
-# bundle is absent.
+# get the proxy service. The OpenCode web service receives MAPLE_API_KEY from
+# its environment file, so no launcher wrapper is needed.
 {
   config,
   lib,
@@ -19,26 +18,12 @@
   localPkgs = {
     maple-proxy = pkgs.callPackage ./pkgs/maple-proxy {};
     maple-pass-key = pkgs.callPackage ./pkgs/maple-pass-key.nix {};
-    opencode-maple = pkgs.callPackage ./pkgs/opencode-maple.nix {
-      opencode = config.programs.opencode.package;
-      inherit (localPkgs) maple-pass-key;
-      # The wrapper execs the raw opencode build (home-manager's wrapped
-      # package is not exposed as an option), so it must carry extraPackages
-      # itself; see the comment in opencode-maple.nix.
-      inherit (config.programs.opencode) extraPackages;
-    };
   };
 in {
-  imports = [../opencode/wrapper-option.nix];
-
-  home.packages =
-    [
-      localPkgs.maple-proxy
-      localPkgs.maple-pass-key
-    ]
-    ++ lib.optionals config.programs.opencode.enable [
-      localPkgs.opencode-maple
-    ];
+  home.packages = [
+    localPkgs.maple-proxy
+    localPkgs.maple-pass-key
+  ];
 
   systemd.user.services.maple-proxy = {
     Unit = {
@@ -77,7 +62,7 @@ in {
 
   # OpenCode integration. These merge additively into the opencode bundle's
   # config (the same pattern as the herdr bundle's skill), so removing this
-  # bundle from a target removes the provider and restores the plain alias.
+  # bundle from a target removes the provider.
   programs.opencode.settings.providers.maple-local = lib.mkIf config.programs.opencode.enable {
     name = "Maple (local proxy)";
     env = ["MAPLE_API_KEY"];
@@ -95,6 +80,4 @@ in {
     # - gpt-oss-safeguard-120b is excluded: it cannot call tools.
     models = builtins.fromJSON (builtins.readFile ./models.json);
   };
-
-  opencode.wrapper = lib.mkIf config.programs.opencode.enable localPkgs.opencode-maple;
 }

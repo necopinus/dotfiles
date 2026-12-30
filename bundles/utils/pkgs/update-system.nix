@@ -55,15 +55,23 @@ writeShellApplication {
     # preserves the original status.
     #
     HERMES_SERVICES_STOPPED=0
+    OPENCODE_SERVICES_STOPPED=0
     function restartHermesServices {
       if [[ "$HERMES_SERVICES_STOPPED" == 1 ]]; then
         sudo systemctl --user -M "''${USER}@" start hermes-gateway.service
         HERMES_SERVICES_STOPPED=0
       fi
     }
+    function restartOpenCodeServices {
+      if [[ "$OPENCODE_SERVICES_STOPPED" == 1 ]]; then
+        sudo systemctl --user -M "''${USER}@" start opencode-web.service
+        OPENCODE_SERVICES_STOPPED=0
+      fi
+    }
     function cleanupOnExit {
       local exit_status=$?
       restartHermesServices || true
+      restartOpenCodeServices || true
       return "$exit_status"
     }
     trap cleanupOnExit EXIT
@@ -87,6 +95,10 @@ writeShellApplication {
     sudo -H determinate-nixd upgrade
     if [[ "$OS" == "Darwin" ]] && [[ -d "$HOME"/.cache/nix ]]; then
       sudo chown -R "$USER":staff "$HOME"/.cache/nix
+    fi
+    if [[ "$(hostname)" == "trashpanda" ]]; then
+      OPENCODE_SERVICES_STOPPED=1
+      sudo systemctl --user -M "''${USER}@" stop opencode-web.service >/dev/null 2>&1 || true
     fi
     (
       cd "$XDG_CONFIG_HOME"/nix
@@ -121,6 +133,9 @@ writeShellApplication {
     )
     if [[ "$OS" == "Darwin" ]] && [[ -d "$HOME"/.cache/nix ]]; then
       sudo chown -R "$USER":staff "$HOME"/.cache/nix
+    fi
+    if [[ "$(hostname)" == "trashpanda" ]]; then
+      restartOpenCodeServices
     fi
 
     # Clear local NPM cache (fixes library version mismatch issues after

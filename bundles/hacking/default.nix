@@ -1,5 +1,3 @@
 {pkgs, ...}: {
-  home.packages = with pkgs; [
-    solc-select
-  ];
+  home.packages = import ./packages.nix {inherit pkgs;};
 }

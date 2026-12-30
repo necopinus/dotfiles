@@ -313,8 +313,8 @@ if [[ "$OS" == "Linux" ]]; then
   sudo "$(command -v non-nixos-gpu-setup)"
 fi
 
-# Let user systemd units (maple-proxy on kitsune and trashpanda, hermes on
-# kitsune) start at boot without a login.
+# Let user systemd units (maple-proxy on kitsune and trashpanda, hermes and
+# opencode-web as appropriate) start at boot without a login.
 #
 if [[ "$OS" == "Linux" ]]; then
   sudo loginctl enable-linger "$USER"
@@ -374,15 +374,6 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
     fi
   fi
 
-  # Set up OpenCode, if applicable
-  #
-  if [[ "$HOST_NAME" == "trashpanda" ]]; then
-    touch "$XDG_CONFIG_HOME"/opencode/env
-  fi
-  if [[ -d "$XDG_CONFIG_HOME"/opencode ]]; then
-    herdr integration install opencode
-  fi
-
   # Install Hermes completions and plugins, if applicable
   #
   writeCompletion() {
@@ -428,6 +419,19 @@ if [[ "$HOST_NAME" == "kitsune" ]]; then
   fi
 fi
 
+# Set up OpenCode, if applicable
+#
+if [[ "$HOST_NAME" == "trashpanda" ]]; then
+  mkdir -p "$XDG_CONFIG_HOME"/opencode
+  if [[ ! -e "$XDG_CONFIG_HOME"/opencode/env ]]; then
+    install -m 600 /dev/null "$XDG_CONFIG_HOME"/opencode/env
+  fi
+  chmod 600 "$XDG_CONFIG_HOME"/opencode/env
+fi
+if [[ -d "$XDG_CONFIG_HOME"/opencode ]]; then
+  herdr integration install opencode
+fi
+
 # Make sure that SSH is set up when applicable
 #
 if [[ "$OS" == "Darwin" ]] || [[ "$HOST_NAME" == "kitsune" ]] || [[ "$HOST_NAME" == "trashpanda" ]]; then
@@ -436,7 +440,7 @@ if [[ "$OS" == "Darwin" ]] || [[ "$HOST_NAME" == "kitsune" ]] || [[ "$HOST_NAME"
   find "$HOME/.ssh" -type d -exec chmod 700 "{}" \;
   find "$HOME/.ssh" -type f -exec chmod 600 "{}" \;
 
-  if [[ ! -f "$HOME/.ssh/id_ed25519" ]]; then
+  if [[ ! -f "$HOME/.ssh/id_rsa" ]]; then
     if [[ "$HOST_NAME" == "kitsune" ]]; then
       ssh-keygen -C "Inaba <inaba@cardboard-iguana.com> ($(date)) [$USER@$HOST_NAME]" -f "$HOME"/.ssh/id_rsa -t rsa -b 4096
     elif [[ "$HOST_NAME" == "trashpanda" ]]; then
@@ -449,10 +453,11 @@ if [[ "$OS" == "Darwin" ]] || [[ "$HOST_NAME" == "kitsune" ]] || [[ "$HOST_NAME"
     echo "New SSH key created"
     echo "-------------------"
     echo ""
-    cat "$HOME"/.ssh/id_ed25519.pub
+    cat "$HOME"/.ssh/id_rsa.pub
     echo ""
-    echo "You must add the public SSH key displayed above to GitHub (as BOTH an"
-    echo "authentication AND signing key) before continuing."
+    echo "You must add the public SSH key displayed above to GitHub (as a"
+    echo "signing key, and as an authentication key if you use SSH remotes)"
+    echo "before continuing."
     echo ""
     read -rs -n 1 -p "Press any key to continue once this step is complete."
     echo ""

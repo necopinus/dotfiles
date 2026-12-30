@@ -60,15 +60,23 @@ writeShellApplication {
     # preserves the original status.
     #
     HERMES_SERVICES_STOPPED=0
+    OPENCODE_SERVICES_STOPPED=0
     function restartHermesServices {
       if [[ "$HERMES_SERVICES_STOPPED" == 1 ]]; then
         sudo systemctl --user -M "''${USER}@" start hermes-gateway.service
         HERMES_SERVICES_STOPPED=0
       fi
     }
+    function restartOpenCodeServices {
+      if [[ "$OPENCODE_SERVICES_STOPPED" == 1 ]]; then
+        sudo systemctl --user -M "''${USER}@" start opencode-web.service
+        OPENCODE_SERVICES_STOPPED=0
+      fi
+    }
     function cleanupOnExit {
       local exit_status=$?
       restartHermesServices || true
+      restartOpenCodeServices || true
       return "$exit_status"
     }
     trap cleanupOnExit EXIT
@@ -143,6 +151,11 @@ writeShellApplication {
       rm -rf "$CRONTAB_BACKUP_DIR"
     fi
 
+    if [[ "$(hostname)" == "trashpanda" ]]; then
+      OPENCODE_SERVICES_STOPPED=1
+      sudo systemctl --user -M "''${USER}@" stop opencode-web.service >/dev/null 2>&1 || true
+    fi
+
     mkBackupList "$XDG_CONFIG_HOME/nix"
 
     mkBackupList "$HOME/.android"
@@ -207,5 +220,6 @@ writeShellApplication {
     rm -f "$BACKUP_LIST"
 
     restartHermesServices
+    restartOpenCodeServices
   '';
 }

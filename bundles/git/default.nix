@@ -50,6 +50,10 @@ in {
       pull = {
         rebase = false;
       };
+      user = {
+        name = "Nathan Acks";
+        email = "nathan.acks@cardboard-iguana.com";
+      };
       "gpg \"ssh\"" = {
         allowedSignersFile = ".allowed_signers";
       };
@@ -68,6 +72,7 @@ in {
 
     signing = {
       format = "ssh";
+      key = "${config.home.homeDirectory}/.ssh/id_rsa";
       signByDefault = true;
     };
   };

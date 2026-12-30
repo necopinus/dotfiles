@@ -7,51 +7,47 @@
     context-mode = pkgs.callPackage ./pkgs/context-mode {};
     no-ai-slop = pkgs.callPackage ./pkgs/no-ai-slop {};
     simple-english = pkgs.callPackage ./pkgs/simple-english {};
-    ephemeral-git = pkgs.callPackage ../git/pkgs/ephemeral-git.nix {};
   };
 
-  # The maple-proxy bundle sets opencode.wrapper to inject MAPLE_API_KEY
-  # from Proton Pass at launch. Without it, launch opencode directly.
-  # --standalone lives here, not in the wrapper, so opencode can still be
-  # called without it when desired.
-  launcher =
-    if config.opencode.wrapper == null
-    then "${config.programs.opencode.package}/bin/opencode --standalone"
-    else "${config.opencode.wrapper}/bin/opencode-maple --standalone";
+  webPort = 4096;
+  envFile = "${config.xdg.configHome}/opencode/env";
+  opencodeBin = "${config.home.profileDirectory}/bin/opencode";
+  hackingPackages = import ../hacking/packages.nix {inherit pkgs;};
 in {
-  imports = [./wrapper-option.nix];
-
   programs.opencode = {
     enable = true;
 
-    extraPackages = with pkgs; [
-      #### Helper tools ####
-      localPkgs.ephemeral-git
-      localPkgs.context-mode # CLI for `context-mode doctor`; the plugin loads via cli.plugins
-      nodejs
+    # Share the hacking tool list with bundles/hacking so the two stay in sync.
+    extraPackages =
+      (with pkgs; [
+        #### Helper tools ####
+        localPkgs.context-mode # CLI for `context-mode doctor`; the plugin loads via cli.plugins
+        nodejs
+        sqlite
 
-      #### Linters ####
-      rslint
-      ruff
-      shellcheck
+        #### Linters ####
+        rslint
+        ruff
+        shellcheck
 
-      #### Formatters ####
-      alejandra
-      ktlint
-      shfmt
-      texlivePackages.latexindent
-      uv
+        #### Formatters ####
+        alejandra
+        ktlint
+        shfmt
+        texlivePackages.latexindent
+        uv
 
-      ##### Language server dependencies ####
-      bash-language-server
-      #biome # FIXME: build seems to be broken as of 2026-11-08
-      dockerfile-language-server
-      jdk
-      nixd
-      texlab
-      ty
-      yaml-language-server
-    ];
+        ##### Language server dependencies ####
+        bash-language-server
+        #biome # FIXME: build seems to be broken as of 2026-11-08
+        dockerfile-language-server
+        jdk
+        nixd
+        texlab
+        ty
+        yaml-language-server
+      ])
+      ++ hackingPackages;
 
     context = ./prompts/AGENTS.md;
 
@@ -106,14 +102,22 @@ in {
       #
       permission = "allow";
       lsp = true;
-      mcp = {
+      mcp.servers = {
         # context-mode is absent here on purpose: it runs as an in-process
         # plugin (see cli.plugins below) that registers its ctx_* tools
         # itself. An MCP entry would duplicate them.
         nix = {
           type = "local";
           command = ["${pkgs.mcp-nixos}/bin/mcp-nixos"];
-          enabled = true;
+        };
+        markitdown = {
+          type = "local";
+          command = ["${pkgs.markitdown-mcp}/bin/markitdown-mcp"];
+        };
+        wolfram = {
+          type = "remote";
+          url = "https://agenttools.wolfram.com/mcp";
+          oauth = false;
         };
       };
       formatter = {
@@ -145,38 +149,93 @@ in {
         "${localPkgs.context-mode}/lib/context-mode/opencode/plugin.js"
       ];
     };
+
+    # Long-running web/API server for the local harness, web UI, and mobile
+    # app. The environment file supplies OPENCODE_PASSWORD and MAPLE_API_KEY.
+    web = {
+      enable = true;
+      environmentFile = envFile;
+      extraArgs = [
+        "--hostname"
+        "0.0.0.0"
+        "--port"
+        (toString webPort)
+        "--cors"
+        "http://trashpanda.tailf702ce.ts.net:${toString webPort}"
+      ];
+    };
   };
 
   # OpenCode accesses repos using an access token stored in the
   # credential store. Because this is a user-level ("classic") access
   # token, as opposed to a fine-grained access token, useHttpPath must
-  # be false.
+  # be false. Rewrite GitHub SSH remotes to HTTPS so plain Git uses the
+  # stored token instead of an SSH authentication key.
   #
   programs.git.settings = {
     credential = {
       helper = "store";
       useHttpPath = false;
     };
+    url."https://github.com/".insteadOf = [
+      "git@github.com:"
+      "ssh://git@github.com/"
+    ];
   };
 
-  # Launch OpenCode in stand-alone mode to prevent surprises
+  # Load the server environment for each local OpenCode client invocation,
+  # then connect to the local server instead of starting a standalone one.
   #
   xdg.configFile."bash/rc.d/opencode.sh" = {
     enable = config.programs.bash.enable;
     text = ''
-      alias opencode="${launcher}"
+      opencode() {
+        (
+          if [[ -r "${envFile}" ]]; then
+            set -a
+            source "${envFile}"
+            set +a
+          fi
+
+          exec "${opencodeBin}" --server http://127.0.0.1:${toString webPort} "$@"
+        )
+      }
     '';
   };
   xdg.configFile."zsh/rc.d/opencode.zsh" = {
     enable = config.programs.zsh.enable;
     text = ''
-      alias opencode="${launcher}"
+      opencode() {
+        (
+          if [[ -r "${envFile}" ]]; then
+            set -a
+            source "${envFile}"
+            set +a
+          fi
+
+          exec "${opencodeBin}" --server http://127.0.0.1:${toString webPort} "$@"
+        )
+      }
     '';
   };
-  xdg.configFile."fish/rc.d/opencode.fish" = {
-    enable = config.programs.fish.enable;
-    text = ''
-      alias opencode "${launcher}"
-    '';
-  };
+
+  # Read the env file on each invocation, translate its KEY=VALUE lines as
+  # simple bash exports with babelfish, and keep them local to this function.
+  #
+  programs.fish.functions.opencode = ''
+    if test -r "${envFile}"
+      set -l env_assignments (${pkgs.gnused}/bin/sed \
+        -e '/^[[:space:]]*#/d' \
+        -e '/^[[:space:]]*$/d' \
+        -e 's/^/export /' \
+        "${envFile}" |
+        ${pkgs.babelfish}/bin/babelfish |
+        ${pkgs.gnused}/bin/sed 's/^set -gx /set -lx /')
+      if test (count $env_assignments) -gt 0
+        eval (string join '; ' $env_assignments)
+      end
+    end
+
+    command "${opencodeBin}" --server http://127.0.0.1:${toString webPort} $argv
+  '';
 }
