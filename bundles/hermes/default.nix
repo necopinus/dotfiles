@@ -5,8 +5,6 @@
 }: let
   localPkgs = {
     inaba = pkgs.callPackage ./pkgs/inaba.nix {};
-    pyright = pkgs.callPackage ./pkgs/pyright.nix {};
-    pyright-langserver = pkgs.callPackage ./pkgs/pyright-langserver.nix {};
     no-ai-slop = pkgs.callPackage ../opencode/pkgs/no-ai-slop {};
     simple-english = pkgs.callPackage ../opencode/pkgs/simple-english {};
     wiki-mcp = pkgs.callPackage ./pkgs/wiki-mcp {};
@@ -73,13 +71,9 @@ in {
 
     #### LSP servers & dependencies ####
     bash-language-server
-    dockerfile-language-server
-    kotlin-language-server
-    jdt-language-server
-    localPkgs.pyright
-    localPkgs.pyright-langserver
     nixd
     shellcheck
+    ty
     typescript
     typescript-language-server
     yaml-language-server
