@@ -223,18 +223,17 @@ in {
   # simple bash exports with babelfish, and keep them local to this function.
   #
   programs.fish.functions.opencode = ''
+    set -l env_assignments
     if test -r "${envFile}"
-      set -l env_assignments (${pkgs.gnused}/bin/sed \
+      set env_assignments (${pkgs.gnused}/bin/sed \
         -e '/^[[:space:]]*#/d' \
         -e '/^[[:space:]]*$/d' \
         -e 's/^/export /' \
         "${envFile}" |
         ${pkgs.babelfish}/bin/babelfish |
         ${pkgs.gnused}/bin/sed 's/^set -gx /set -lx /')
-      if test (count $env_assignments) -gt 0
-        eval (string join '; ' $env_assignments)
-      end
     end
+    eval (string join '; ' $env_assignments)
 
     command "${opencodeBin}" --server http://127.0.0.1:${toString webPort} $argv
   '';
