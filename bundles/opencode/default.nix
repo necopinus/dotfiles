@@ -6,6 +6,7 @@
   localPkgs = {
     context-mode = pkgs.callPackage ./pkgs/context-mode {};
     no-ai-slop = pkgs.callPackage ./pkgs/no-ai-slop {};
+    opencode-full = pkgs.callPackage ./pkgs/opencode-full {};
     simple-english = pkgs.callPackage ./pkgs/simple-english {};
   };
 
@@ -16,6 +17,10 @@
 in {
   programs.opencode = {
     enable = true;
+
+    # The nixpkgs package builds with --skip-web-ui, so opencode-full
+    # repackages the official release binary to include the browser UI.
+    package = localPkgs.opencode-full;
 
     # Share the hacking tool list with bundles/hacking so the two stay in sync.
     extraPackages =
