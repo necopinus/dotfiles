@@ -77,14 +77,16 @@ in
     # Keep these at or above when regenerating, and drop the overrides once
     # upstream's dependency tree resolves the fixed versions without them:
     #
-    #   minimatch >= 11.0.10 (GHSA-g3hv-75wg-m249, GHSA-3924-r96c-gp9w)
+    #   minimatch >= 11.0.25 (GHSA-g3hv-75wg-m249, GHSA-3924-r96c-gp9w,
+    #                         GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8,
+    #                         GHSA-p9q2-3w37-w9wr)
     #   glob      >= 14.0.2  (GHSA-3g3m-2fjr-6pw4)
     postPatch = ''
       cp ${./package.json} package.json
       cp ${./package-lock.json} package-lock.json
     '';
 
-    npmDepsHash = "sha256-Hk4aNxaTOsffU4j4P+LyDRylFtyRGLcagOpraam6a+8=";
+    npmDepsHash = "sha256-ZnI1I8/c/cTweo81SlNsD+KvMywILdveh1snSVu2v/I=";
 
     dontNpmBuild = true;
 

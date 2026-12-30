@@ -13,8 +13,8 @@
 #   0002-security-vitest4-tsup8-esbuild-override.patch
 #     -> vitest >= 4.1.12 and tsup >= 8.5.1 (esbuild >= 0.28.1 then closes
 #        via its tree; the npm overrides entry can go with the patch)
-#   0003-security-minimatch-11.0.1.patch
-#     -> @typescript-eslint/typescript-estree resolves minimatch >= 11.0.1
+#   0003-security-minimatch-11.0.25.patch
+#     -> @typescript-eslint/typescript-estree resolves minimatch >= 11.0.25
 #        without an override
 #   0004-security-parse5-8.1.1.patch
 #     -> upstream's tree resolves parse5 >= 8.1.1 without an override
@@ -86,7 +86,7 @@ else
   echo "  git checkout ${latest}"
   echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0001-security-readability-0.6.0.patch"
   echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0002-security-vitest4-tsup8-esbuild-override.patch"
-  echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0003-security-minimatch-11.0.1.patch"
+  echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0003-security-minimatch-11.0.25.patch"
   echo "  git apply ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/0004-security-parse5-8.1.1.patch"
   echo "  npm install --package-lock-only"
   echo "  cp package-lock.json ${REPO_DIR}/bundles/hermes/pkgs/wiki-mcp/package-lock.json"

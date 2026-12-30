@@ -49,11 +49,12 @@ buildNpmPackage {
   #   drop once upstream requires vitest >= 4.1.12 and tsup >= 8.5.1 with
   #   esbuild >= 0.28.1 reachable in its dependency tree.
   #
-  # - 0003-security-minimatch-11.0.1.patch:
-  #   @typescript-eslint/typescript-estree minimatch ^10.2.2 -> ^11.0.1
-  #   (GHSA-g3hv-75wg-m249), without changing ESLint's unaffected minimatch
-  #   3.x dependencies; drop once upstream's dependency tree resolves
-  #   minimatch >= 11.0.1 without an override.
+  # - 0003-security-minimatch-11.0.25.patch:
+  #   @typescript-eslint/typescript-estree minimatch ^10.2.2 -> ^11.0.25
+  #   (GHSA-g3hv-75wg-m249, GHSA-3924-r96c-gp9w, GHSA-2mvf-44v5-7m6v,
+  #   GHSA-49wm-jrhm-7jr8, GHSA-p9q2-3w37-w9wr), without changing ESLint's
+  #   unaffected minimatch 3.x dependencies; drop once upstream's dependency
+  #   tree resolves minimatch >= 11.0.25 without an override.
   #
   # - 0004-security-parse5-8.1.1.patch:
   #   overrides.parse5 ^8.1.1 (GHSA-wp8c-jm64-5g84, CVE-2026-133245).
@@ -84,11 +85,12 @@ buildNpmPackage {
   #   @hono/node-server >= 2.1.6   (GHSA-qv5m-9pm6-hqp3, GHSA-jpvv-r467-5p4w)
   #   cross-spawn       >= 7.1.1   (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh,
   #                                 GHSA-w3gc-668g-rf8f)
-  #   minimatch         >= 11.0.10 (GHSA-3924-r96c-gp9w)
+  #   minimatch         >= 11.0.25 (GHSA-3924-r96c-gp9w, GHSA-2mvf-44v5-7m6v,
+  #                                 GHSA-49wm-jrhm-7jr8, GHSA-p9q2-3w37-w9wr)
   patches = [
     ./0001-security-readability-0.6.0.patch
     ./0002-security-vitest4-tsup8-esbuild-override.patch
-    ./0003-security-minimatch-11.0.1.patch
+    ./0003-security-minimatch-11.0.25.patch
     ./0004-security-parse5-8.1.1.patch
   ];
 
@@ -130,7 +132,7 @@ buildNpmPackage {
     test -x $out/bin/wiki-mcp
   '';
 
-  npmDepsHash = "sha256-VnP9F4bJkvjl5Iv3NkzPKF7A9l8fLtX+dAgfG5tFNcY=";
+  npmDepsHash = "sha256-/ots3MK8LCJbkLV6YC/j+H5+LxE891DLqH7ftAO2sm0=";
 
   meta = {
     description = "MCP server for Wikipedia and Wikidata APIs";

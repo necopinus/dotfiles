@@ -29,6 +29,6 @@ diff --git a/package.json b/package.json
      "esbuild": "^0.28.1",
 +    "parse5": "^8.1.1",
      "@typescript-eslint/typescript-estree": {
-       "minimatch": "^11.0.1"
+       "minimatch": "^11.0.25"
      }
    },
