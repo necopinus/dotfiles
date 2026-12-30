@@ -95,7 +95,9 @@ in {
   programs.uv.enable = true;
 
   # Hermes makes on-demand commits to a small set of repos using a
-  # tightly-scoped access token stored in the credential store.
+  # tightly-scoped access token stored in the credential store. Because
+  # this is a fine-grained access token, we must set useHttpPath to true
+  # here.
   #
   programs.git.settings = {
     credential = {

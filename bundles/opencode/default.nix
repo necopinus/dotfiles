@@ -147,13 +147,15 @@ in {
     };
   };
 
-  # OpenCode accesses repos using an access token stored in the credential
-  # store.
+  # OpenCode accesses repos using an access token stored in the
+  # credential store. Because this is a user-level ("classic") access
+  # token, as opposed to a fine-grained access token, useHttpPath must
+  # be false.
   #
   programs.git.settings = {
     credential = {
       helper = "store";
-      useHttpPath = true;
+      useHttpPath = false;
     };
   };
 
