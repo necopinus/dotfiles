@@ -80,13 +80,15 @@ in
     #   minimatch >= 11.0.25 (GHSA-g3hv-75wg-m249, GHSA-3924-r96c-gp9w,
     #                         GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8,
     #                         GHSA-p9q2-3w37-w9wr)
-    #   glob      >= 14.0.2  (GHSA-3g3m-2fjr-6pw4)
+    #   glob      >= 15.0.5  (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c,
+    #                         GHSA-c6wh-w8c3-cv3g, GHSA-hp5p-9wvv-f553,
+    #                         GHSA-c2rc-mfgr-7g6v, GHSA-ph72-6qx5-m2gq)
     postPatch = ''
       cp ${./package.json} package.json
       cp ${./package-lock.json} package-lock.json
     '';
 
-    npmDepsHash = "sha256-ZnI1I8/c/cTweo81SlNsD+KvMywILdveh1snSVu2v/I=";
+    npmDepsHash = "sha256-oW/lJgRYqxSVNWvF9lQ0BIy2Zm6+bj7H+e6M1PFg6zI=";
 
     dontNpmBuild = true;
 

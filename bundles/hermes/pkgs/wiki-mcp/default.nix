@@ -87,6 +87,7 @@ buildNpmPackage {
   #                                 GHSA-w3gc-668g-rf8f)
   #   minimatch         >= 11.0.25 (GHSA-3924-r96c-gp9w, GHSA-2mvf-44v5-7m6v,
   #                                 GHSA-49wm-jrhm-7jr8, GHSA-p9q2-3w37-w9wr)
+  #   ws                >= 8.23.2  (GHSA-w7p6-25gg-jppr, GHSA-rx28-c24h-x234)
   patches = [
     ./0001-security-readability-0.6.0.patch
     ./0002-security-vitest4-tsup8-esbuild-override.patch
@@ -132,7 +133,7 @@ buildNpmPackage {
     test -x $out/bin/wiki-mcp
   '';
 
-  npmDepsHash = "sha256-/ots3MK8LCJbkLV6YC/j+H5+LxE891DLqH7ftAO2sm0=";
+  npmDepsHash = "sha256-s0bcPdiWCofHcrdZMGCFGRtVZIZvOAYOUP7Rib3eHis=";
 
   meta = {
     description = "MCP server for Wikipedia and Wikidata APIs";
