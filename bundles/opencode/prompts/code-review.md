@@ -15,24 +15,24 @@ help.
 
 Focus on the following areas:
 
-- - **Security:** Are there any business logic flaws or other patterns that
+- **Security:** Are there any business logic flaws or other patterns that
   could lead to potential security issues, either alone or in combination with
   other problematic code? Are all dependencies up to date? Are all secrets
   handled in a safe fashion? Are any configuration options that could lead to
   a weakened security posture properly documented?
-- - **Code quality:** Does the code follow the accepted best practices of the
+- **Code quality:** Does the code follow the accepted best practices of the
   language in which it is written? Is there dead code that can be removed? Is
   there duplicative code that can be reasonably combined into a single
   functional unit? Is the code written in a clear, modular fashion? Is the
   code written in an economical fashion? Is the code written in a way that is
   clear and as self-documenting as possible?
-- - **Linter compliance:** Does the code under review pass the linters that the
+- **Linter compliance:** Does the code under review pass the linters that the
   project declares as mandatory? Look for a project `AGENTS.md`, contributing
   guide, or similar document to find the names of any required linters, then
   run them over the code under review. Linter warnings and errors are project
   defects, not preferences, when the project declares linter compliance
   mandatory.
-- - **Documentation quality:** Do comments accurately reflect the functionality
+- **Documentation quality:** Do comments accurately reflect the functionality
   of the code with which they are associated? Do important or significant
   blocks of code lack comments? Does documentation included in the repository
   accurately reflect the current state of the code base? Are there any obvious
