@@ -133,7 +133,7 @@ buildNpmPackage {
     test -x $out/bin/wiki-mcp
   '';
 
-  npmDepsHash = "sha256-s0bcPdiWCofHcrdZMGCFGRtVZIZvOAYOUP7Rib3eHis=";
+  npmDepsHash = "sha256-GHaG2qCDpM74CD3hOjcySnDROV2l2mvLhTnsI/UCq0Y=";
 
   meta = {
     description = "MCP server for Wikipedia and Wikidata APIs";
